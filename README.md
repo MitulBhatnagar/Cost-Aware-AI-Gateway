@@ -1,24 +1,33 @@
-#  Cost-Aware AI Gateway & Edge Router
+# Cost-Aware Edge-Cloud AI Gateway
 
-An intelligent, full-stack LLM routing middleware designed to drastically reduce enterprise AI API costs. 
+## Executive Summary
+An enterprise-grade LLM routing middleware engineered to optimize API expenditure by dynamically delegating inference tasks between local edge hardware and cloud-based models. The system acts as a semantic load balancer, intercepting incoming prompts, mapping them into a 384-dimensional vector space, and calculating computational intent. High-complexity reasoning is routed to premium cloud APIs (e.g., OpenAI), while formatting, summarization, and lightweight generation tasks are offloaded to a locally hosted, 4-bit quantized model, achieving 100% cost evasion on offloaded workloads.
 
-This system intercepts user prompts, maps them into a multidimensional vector space to calculate semantic complexity, and dynamically routes low-level tasks to a local edge model while reserving high-complexity logic for cloud APIs. The UI is built using the Discord Design System for a high-contrast, gaming-native aesthetic.
+## Technical Architecture
+* Backend Framework: FastAPI (Python 3.12, Uvicorn)
+* Frontend Telemetry: Streamlit with Custom CSS (Space Grotesk / Inter)
+* Semantic Router: `all-MiniLM-L6-v2` (Sentence Transformers, Scikit-Learn)
+* Edge Inference Engine: `unsloth/Llama-3.2-1B-Instruct`
+* Quantization: BitsAndBytes (NF4, Double Quantization, FP16 Compute)
+* Hardware Target: Optimized for strict <4GB VRAM environments (NVIDIA GTX 1650)
 
-##  Architecture & Tech Stack
-* **Backend:** FastAPI (Python 3.12)
-* **Frontend:** Streamlit (Custom Discord-Themed CSS UI)
-* **Semantic Router:** `all-MiniLM-L6-v2` (Cosine Similarity Vector Matching)
-* **Edge Engine:** `unsloth/Llama-3.2-1B-Instruct` (Quantized via BitsAndBytes)
-* **Hardware Profile:** Optimized for constrained VRAM environments (GTX 1650)
+## Quantitative Impact & Core Systems
 
-##  Key Features
-1. **Semantic Routing:** Uses sentence transformers to route based on mathematical intent rather than brittle keyword matching.
-2. **Cost Telemetry:** Live dashboard tracks real-time usage and estimates API dollars saved per edge-offload.
-3. **Resilient Failover:** If the cloud API crashes or rate-limits, the gateway intercepts the error and generates a fallback response locally.
-4. **Discord Design System:** Custom glassmorphism, raised indigo surfaces, and high-intent electric green badges.
+### 1. Vector-Based Semantic Routing
+Eliminates brittle keyword-matching or regex parsing by utilizing a localized embedding model executing purely on the CPU. Incoming text is vectorized and measured via cosine similarity against baseline task clusters. The mathematical evaluation overhead adds negligible latency to the request pipeline while drastically improving routing accuracy.
 
-##  Example Routing Behavior
-* **Prompt:** *"Fix the grammar and typos in this text."*
-  * **Result:** 🟩 Routed to Edge GPU (High semantic similarity to formatting/summarization tasks). Cost: $0.00.
-* **Prompt:** *"Explain the mathematical proof for the Gram-Schmidt orthogonalization process."*
-  * **Result:** 🟦 Routed to Cloud API (High semantic similarity to complex reasoning/logic).
+### 2. Extreme VRAM Optimization
+Successfully deployed a 1-billion parameter language model onto a constrained 4GB VRAM GPU. By implementing 4-bit NormalFloat (NF4) quantization and configuring strict PyTorch device maps, the system maintains stable edge inference without triggering Out-Of-Memory (OOM) failures or relying on slow CPU swap memory.
+
+### 3. Automated Cost Evasion & Telemetry
+The gateway includes a high-contrast observability dashboard tracking system telemetry in real time. It monitors total edge offloads versus cloud invocations and calculates exact USD savings per localized request based on standard commercial API token pricing. 
+
+### 4. Zero-Downtime Failover Mechanism
+Engineered with strict fault tolerance. If the external Cloud API rate-limits, times out, or returns a 500-level exception, the gateway automatically intercepts the error state and reroutes the payload to the local edge GPU to ensure continuous application availability.
+
+## Example System Behavior
+* Input: "Refactor this code to remove redundant loops."
+  * Action: Routed to Edge GPU (High cosine similarity to localized text manipulation).
+  * Impact: Reduced API cost to $0.00.
+* Input: "Design a database schema for a high-frequency trading platform."
+  * Action: Routed to Cloud API (High cosine similarity to complex architectural reasoning).
