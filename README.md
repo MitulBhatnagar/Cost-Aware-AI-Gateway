@@ -1,26 +1,48 @@
-# Cost-Aware Edge-Cloud AI Gateway (V2 Multimodal)
+# Cost-Aware AI Gateway
 
-## Executive Summary
-An enterprise-grade multimodal AI routing middleware engineered to optimize compute expenditure by dynamically delegating text and vision workloads between local edge hardware and cloud-based models. The system acts as a semantic load balancer, intercepting incoming prompts, mapping them into a 384-dimensional vector space, and calculating computational intent. High-complexity reasoning is routed to premium cloud APIs, while formatting, text generation, and local vision processing are offloaded to locally hosted, quantized edge models—achieving 100% cost evasion on offloaded workloads.
+A multimodal AI middleware pipeline designed to drastically reduce enterprise API costs (OpenAI, Anthropic) through dynamic semantic routing, edge inference, and secure Python sandboxing.
 
-## Technical Architecture
-* **Backend Framework:** FastAPI (Python 3.12, Uvicorn, REST & Base64 Image Processing)
-* **Frontend Telemetry:** Streamlit with Custom CSS (Space Grotesk / Inter)
-* **Semantic Router:** `all-MiniLM-L6-v2` (Sentence Transformers, Scikit-Learn)
-* **Edge Text Engine:** `unsloth/Llama-3.2-1B-Instruct` (BitsAndBytes NF4 Quantization)
-* **Edge Vision Engine:** `vikhyatk/moondream2` (1.8B Parameter VQA Model)
-* **Hardware Target:** Optimized for strict <4GB VRAM environments (NVIDIA GTX 1650)
+Instead of sending every user request to an expensive cloud LLM, this gateway intercepts the payload, calculates its complexity using a localized neural network, and dynamically routes it. Simple text, vision processing, and structured data analysis are executed entirely on edge hardware, while high-complexity reasoning is routed to the cloud.
 
-## Quantitative Impact & Core Systems
+---
 
-### 1. Multimodal Vision Processing
-Integrated a localized 1.8-billion parameter vision-language model to process image inputs directly on edge hardware. Incoming images are encoded via Base64, passed to the FastAPI backend, and processed in VRAM to extract spatial, focal, and contextual data without triggering expensive cloud vision API costs.
+## Core Architecture & Features
 
-### 2. Vector-Based Semantic Routing
-Eliminates brittle keyword-matching by utilizing a localized embedding model executing purely on the CPU. Incoming text is vectorized and measured via cosine similarity against baseline task clusters, adding negligible latency to the request pipeline while drastically improving routing accuracy.
+### 1. Semantic Router (Vector Embeddings)
+Keyword matching is brittle. This pipeline utilizes `all-MiniLM-L6-v2` (Sentence-Transformers) to convert incoming prompts into 384-dimensional mathematical vectors. It calculates the Cosine Similarity against baseline task vectors to intelligently route tasks between local hardware and premium APIs.
 
-### 3. Extreme VRAM Optimization
-Successfully deployed both a 1-billion parameter language model and a 1.8-billion parameter vision model onto a constrained 4GB VRAM GPU. By implementing 4-bit NormalFloat (NF4) quantization and configuring strict PyTorch device maps, the system maintains stable edge inference without Out-Of-Memory (OOM) failures.
+### 2. Autonomous Data Agent (Python Sandbox)
+LLMs hallucinate mathematical data. This gateway features a restricted local execution environment. When users upload structured data (e.g., CSVs of cricket match data or financial tables), the model is prompted to generate `pandas` scripts. The gateway executes this code safely using an isolated `local_env` dictionary and streams the true mathematical output back to the client.
 
-### 4. Automated Cost Evasion & Telemetry
-The gateway includes a high-contrast observability dashboard tracking system telemetry in real time. It monitors total edge offloads versus cloud invocations and calculates exact USD savings per localized request based on standard commercial API token pricing.
+### 3. Edge Vision Engine
+Evades cloud vision API costs by processing images directly in local VRAM. It utilizes `Moondream2` (1.8B parameters) compressed via 4-bit NormalFloat (NF4) quantization (`bitsandbytes`) to ensure stable inference on constrained hardware without Out-Of-Memory (OOM) crashes.
+
+### 4. Real-Time SSE Streaming
+Features a decoupled frontend/backend architecture. The FastAPI backend utilizes Asynchronous Generators to yield tokens via Server-Sent Events (SSE). The Streamlit frontend intercepts this byte-stream to render text character-by-character, drastically reducing perceived latency.
+
+---
+
+## Technology Stack
+
+* **Frontend UI:** Streamlit
+* **API Backend:** FastAPI, Uvicorn
+* **Data Streaming:** SSE-Starlette, Requests
+* **Machine Learning & NLP:** PyTorch, Transformers, Hugging Face
+* **Vector Mathematics:** Scikit-Learn, Sentence-Transformers
+* **Data Execution Engine:** Pandas
+
+---
+
+## Future Roadmap: RAG Integration
+The next evolution of this pipeline will implement Retrieval-Augmented Generation (RAG). 
+By repurposing the existing `all-MiniLM-L6-v2` embedding model, the gateway will vectorize uploaded multi-module syllabi and engineering design PDFs, storing them in a local FAISS vector database. This will allow the gateway to inject hyper-specific, private document context into the LLM prompt context window, creating a fully localized, privacy-first research assistant.
+
+---
+
+## Local Installation & Execution
+
+**1. Clone the repository and install dependencies:**
+```bash
+git clone [https://github.com/YOUR_USERNAME/Cost-Aware-AI-Gateway.git](https://github.com/YOUR_USERNAME/Cost-Aware-AI-Gateway.git)
+cd Cost-Aware-AI-Gateway
+pip install -r requirements.txt
