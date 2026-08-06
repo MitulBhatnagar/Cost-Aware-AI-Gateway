@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+pydantic
+streamlit
+sse-starlette
+requests
+torch
+transformers
+sentence-transformers
+scikit-learn
+numpy
+pandas
+bitsandbytes
+accelerate
+Pillow
