@@ -39,13 +39,11 @@ bnb_config = BitsAndBytesConfig(
     bnb_4bit_compute_dtype=torch.float16,
 )
 
-# Text Engine
 text_tokenizer = AutoTokenizer.from_pretrained("unsloth/Llama-3.2-1B-Instruct")
 text_model = AutoModelForCausalLM.from_pretrained(
     "unsloth/Llama-3.2-1B-Instruct", quantization_config=bnb_config, device_map="auto"
 )
 
-# Vision Engine
 vision_model_id = "vikhyatk/moondream2"
 vision_tokenizer = AutoTokenizer.from_pretrained(vision_model_id, revision="2024-05-20")
 vision_model = AutoModelForCausalLM.from_pretrained(
@@ -61,7 +59,7 @@ def semantic_route(prompt: str) -> str:
 
 @app.post("/v1/chat/completions/stream")
 async def chat_stream_endpoint(request: ChatRequest):
-    # 1. Local Vision Route
+
     if request.image_base64:
         stats["local_calls"] += 1
         stats["estimated_savings_usd"] += 0.015
@@ -80,7 +78,7 @@ async def chat_stream_endpoint(request: ChatRequest):
 
         return StreamingResponse(generate_vision_stream(), media_type="text/event-stream")
 
-    # 2. Text Route (Local vs Cloud)
+
     decision = semantic_route(request.prompt)
     if decision == "local":
         stats["local_calls"] += 1
