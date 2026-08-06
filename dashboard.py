@@ -171,7 +171,7 @@ if prompt := st.chat_input("Enter prompt..."):
         payload = {"prompt": prompt, "max_tokens": max_tokens}
         if image_b64:
             payload["image_base64"] = image_b64
-        # Added CSV logic to the payload
+            
         if csv_data:
             payload["csv_data"] = csv_data
 
@@ -201,7 +201,6 @@ if prompt := st.chat_input("Enter prompt..."):
         latency = time.time() - start_time
         routed_to = st.session_state.get("current_routed_to", "edge")
 
-        # Added dynamic routing UI rendering for the Python Sandbox
         if routed_to == "edge_vision":
             badge_html = f'<div class="badge-vision">LOCAL VISION • {latency:.2f}S • $0.00</div>'
         elif routed_to == "data_agent":
