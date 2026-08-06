@@ -43,6 +43,6 @@ By repurposing the existing `all-MiniLM-L6-v2` embedding model, the gateway will
 
 **1. Clone the repository and install dependencies:**
 ```bash
-git clone [https://github.com/YOUR_USERNAME/Cost-Aware-AI-Gateway.git](https://github.com/YOUR_USERNAME/Cost-Aware-AI-Gateway.git)
+git clone [https://github.com/YOUR_USERNAME/Cost-Aware-AI-Gateway.git]
 cd Cost-Aware-AI-Gateway
 pip install -r requirements.txt
